@@ -413,7 +413,7 @@ class GraspNetDataset(Dataset):
             cam_root = self._scene_camera_path(scene)
             camera_poses = np.load(os.path.join(cam_root, "camera_poses.npy"))
             align_mat = np.load(os.path.join(cam_root, "cam0_wrt_table.npy"))
-            trans = np.dot(align_mat, camera_poses[self.frameid[index]])
+            trans = np.dot(align_mat.astpye(np.float64), camera_poses[self.frameid[index]].astype(np.float64))
             workspace_mask = get_workspace_mask(
                 cloud, seg, trans=trans, organized=True, outlier=WORKSPACE_OUTLIER
             )
@@ -456,7 +456,7 @@ class GraspNetDataset(Dataset):
         if self.use_rgb:
             feats = rgb_sampled.astype(np.float32) / 255.0
         else:
-            feats = np.ones_like(cloud_sampled, dtype=np.float32)
+            feats = np.ones_like(cloud_sampled, dtype=np.float64)
         return cloud_sampled, feats, offset
 
     # ----------------------------------------------------------- dunder API
