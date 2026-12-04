@@ -51,8 +51,8 @@ def transform_point_cloud(cloud, transform, format='4x4'):
         - '3x4': rotation + translation
         - '4x4': rotation + translation
     """
-    cloud = np.asarray(cloud, dtype=np.float32)
-    transform = np.asarray(transform, dtype=np.float32)
+    cloud = np.asarray(cloud, dtype=np.float64)
+    transform = np.asarray(transform, dtype=np.float64)
 
     if cloud.ndim != 2 or cloud.shape[1] != 3:
         raise ValueError(f'cloud must have shape (N, 3), got {cloud.shape}')
@@ -66,7 +66,7 @@ def transform_point_cloud(cloud, transform, format='4x4'):
     if format == '3x3':
         return (transform @ cloud.T).T
 
-    ones = np.ones((cloud.shape[0], 1), dtype=np.float32)
+    ones = np.ones((cloud.shape[0], 1), dtype=np.float64)
     cloud_h = np.hstack((cloud, ones))
     transformed = (transform @ cloud_h.T).T
     return transformed[:, :3]
@@ -88,7 +88,7 @@ def remove_invisible_grasp_points(cloud, grasp_points, pose, th=0.01):
    
     grasp_points_trans = transform_point_cloud(grasp_points, pose)
     tree = cKDTree(cloud)
-    min_dists, _ = tree.query(grasp_points_trans, k=1, return_distance=True)
+    min_dists, _ = tree.query(grasp_points_trans, k=1)
     visible_mask = min_dists < th
 
     return visible_mask
@@ -130,9 +130,9 @@ def get_workspace_mask(cloud, seg, trans=None, organized=True, outlier=0):
     xmin, ymin, zmin = foreground.min(axis=0)
     xmax, ymax, zmax = foreground.max(axis=0)
 
-    mask_x = (cloud_flat[:, 0] >= xmin - outlier) & (cloud_flat[:, 0] <= xmax + outlier)
-    mask_y = (cloud_flat[:, 1] >= ymin - outlier) & (cloud_flat[:, 1] <= ymax + outlier)
-    mask_z = (cloud_flat[:, 2] >= zmin - outlier) & (cloud_flat[:, 2] <= zmax + outlier)
+    mask_x = (cloud_flat[:, 0] > xmin - outlier) & (cloud_flat[:, 0] < xmax + outlier)
+    mask_y = (cloud_flat[:, 1] > ymin - outlier) & (cloud_flat[:, 1] < ymax + outlier)
+    mask_z = (cloud_flat[:, 2] > zmin - outlier) & (cloud_flat[:, 2] < zmax + outlier)
     workspace_mask = mask_x & mask_y & mask_z
 
     if organized:
